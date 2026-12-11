@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>РНД03 — Резонанс у колі змінного струму на пальцях</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f7f7f9; --fg:#1b1b1f; --muted:#5b5b66; --card-bg:#fff;
+          --card-border:#e2e2e8; --accent:#2a5cff; --code-bg:#ececf1; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14141a; --fg:#eceef2; --muted:#a2a2ae; --card-bg:#1d1d24; --card-border:#2d2d37;
+            --accent:#7aa2ff; --code-bg:#24242d; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.5; }
+  main { max-width:720px; margin:0 auto; padding:48px 20px 80px; }
+  nav.breadcrumb { font-size:.85rem; color:var(--muted); margin-bottom:4px; display:flex; flex-wrap:wrap; gap:.35em; }
+  nav.breadcrumb a, a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  nav.breadcrumb .crumb-sep { opacity:.6; }
+  h1 { font-size:1.5rem; margin:12px 0 4px; }
+  h2 { margin:32px 0 8px; font-size:1.2rem; }
+  p.lead { color:var(--muted); margin-top:0; }
+  ul.list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+  li.card { border:1px solid var(--card-border); background:var(--card-bg); border-radius:10px; padding:16px 18px; }
+  li.card a { font-weight:600; font-size:1.05rem; }
+  li.card p { margin:4px 0 0; color:var(--muted); }
+  pre { background:var(--code-bg); border-radius:8px; padding:12px 14px; overflow-x:auto; font-size:.9rem; }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="breadcrumb" aria-label="Навігація">
+    <a href="../../">Головна</a>
+    <span class="crumb-sep" aria-hidden="true">→</span>
+    <span class="crumb-current" aria-current="page">РНД03</span>
+  </nav>
+  <h1>РНД03 — Резонанс у колі змінного струму на пальцях</h1>
+  <p class="lead">Дві задачі на змінний струм — послідовне коло і три паралельні гілки. Кожну розв'язуємо
+  тричі: вручну, у PySpice (ngspice) і в живому симуляторі.</p>
+  
+
+  <h2>Схеми в симуляторі</h2>
+  <p class="lead">Ті самі схеми, що у відео. Відкриваються просто в браузері, у безкоштовному симуляторі
+  CircuitJS — нічого встановлювати не треба. Значення будь-якого елемента міняються подвійним клацанням;
+  осцилограф — правою кнопкою по елементу → «View in New Scope».</p>
+  <ul class="list">
+    <li class="card">
+      <a href="https://www.falstad.com/circuit/circuitjs.html?ctz=DwYwlgTgBAZgvAIgIwKgFwM6IAwDpsEEBMArKmCIkiQMz4AsA7PQBwBsSbb91L9qIAEaIS2VAAdhCUagBuEEagC2mEQFMAtEhQA+AFBQowWVAAeiAJxsoRetihWo2oqngIxUAO5uUsBdI8lAENTWUQabVwkIkYEAHp9Q2AAQSUlNTQ1aHMER2cbWydo1yplNVKoDEp3eMSjbMQiQvyaEiIil1gcVH8kMQSDIwAbM3C2jqhWe2cSmqghnHwyKApugaSQUYQpiZ3bDzcParwCXzAw93xsXwx-frrgTy29uwdrfdn7wcet1vaW8asT61b5PHI7fI7IFdGrrIziX6AliTFj2aE+MoVKrdKAQcqwh5gxAQ6JQNjYZEzGFfJJE7aomyvcnIj7UkFJBE5ZkTbmsjFQdJY449fFfYBxcAQfRAA" target="_blank" rel="noopener">Задача 1: послідовне коло r–L–C, 220 В, 50 Гц</a>
+      <p>Прилади покажуть: амперметр 13,73 А; вольтметри: котушка 215,6 В, конденсатор 43,7 В.</p>
+    </li>
+    <li class="card">
+      <a href="https://www.falstad.com/circuit/circuitjs.html?ctz=DwYwlgTgBAZgvAIgIwKgFwM6IAwDpsEEBMArKmCIkiQMz4AsA7PQBwBsSbb91L9qIAEaIS2VAAdhCUagBuEEagC2mEQFMAtEhQA+AFBQowWVAAeiAJxsoRetihWo2oqngIxUAO5uUsBdI8lAENTWUQabVwkIkYEAHp9Q2AAQSUlNTQ1aHMER2cbWydo1yplNVKoDEp3eMSjbMQiQvyaEiIil1gcVH8kMQSDIwAbM3C2jqhWe2cSmqghnHwyKApugaSQUYQpiZ3bDzcParxCImwibiIaNkYiPhuSNvIw93xsXwx-frrgTy29uwOaz7WbfQa-LatdotcasUG1cF-HI7fI7OFdGrrIziSGwliTFj2dE+MoVKrdKAQcqYn5IxAo6JQNjYfEzDFgpJ07aEmyA5n4kHshFJHE5fkTcWCklQdJk449alg4BxcAQfRAA" target="_blank" rel="noopener">Задача 1 у резонансі: C = 202,6 мкФ</a>
+      <p>Прилади покажуть: струм 22,0 А, на конденсаторі 345,6 В — більше, ніж 220 В у мережі.</p>
+    </li>
+    <li class="card">
+      <a href="https://www.falstad.com/circuit/circuitjs.html?ctz=DwYwlgTgBAZgvAIgIwKgFwM6IAwDpsEEBMArKmCIkiQMz4AsA7PQBwBsSbb91L9qIAEaIS2VAAdhCUagBuEEagC2mEQFMAtEhQA+AFBQowWVAAeVIiyik2UJJag0iqeAjFQA7q5SwF090oAhqayiDTauPaMEgAWgRhqAMoxYDBoVLgkjNiMAJxsRLlFxUVsCAD0+obAAIJKSmpoatDmyA5O1kT0js6wVMpq-VAYlG4VVUYeZohEXT3WLFZOLjjjBpPTCJZLRFA8tst9Y5XrwFOt+-Mk9N2HrmIn1ecWVjYLryRlRw8TZ5vb1k+e04gK+9zWT02lze126NhWx1+dQaTRaM0W8wB+QRPgaQxGq0eRmRjWaUJBHUu2KOuMGyFQBMRpxJqM2sKuNyg1O8A3xox+pzRWwx+XedkYYNWUD8XQhRhA-wxSAlYvh3wEOHwhCKTCQLBouXoTiN9BILHIoTcWp8GD8AuqQqptkuyslY2lM3tRgANuTbK7gbY1eCoN7Ndg2DQuEhcoxGEQo4wzUh+FAKITfr7WuzRezg1Kw1bSPRuHlsCxDdknNdyPy1sByuAIPogA" target="_blank" rel="noopener">Задача 2: три паралельні гілки</a>
+      <p>Прилади покажуть: мережа 9,61 А; гілки 5,50 / 7,78 / 2,75 А.</p>
+    </li>
+    <li class="card">
+      <a href="https://www.falstad.com/circuit/circuitjs.html?ctz=DwYwlgTgBAZgvAIgIwKgFwM6IAwDpsEEBMArKmCIkiQMz4AsA7PQBwBsSbb91L9qIAEaIS2VAAdhCUagBuEEagC2mEQFMAtEhQA+AFBQowWVAAeVIiyik2UJJag0iqeAjFQA7q5SwF090oAhqayiDTauPaMEgAWgRhqAMoxYDBoVLgkjNiMAJxsRLlFxUVsCAD0+obAAIJKSmpoatDmyA5O1kT0js6wVMpq-VAYlG4VVUYeZohEXT3WLFZOLjjjBpPTCJZLRFA8tst9Y5XrwFOt+-Mk9N2HrmIn1ecWVjYLryRlRw8TZ5vb1k+e04gK+9zWT02lze126NhWx1+dQaTRaM0W8wB+QRPgaQxGq0eRmRjWaUJBHUu2KOuMGyFQBMRpxJqM2sKuNyg1O8A3xox+pzRWwx+XedkYYNWUD8XQhRhA-wxSAlYvh3wEOHwhCKTCQLBouXoTiN9BILHIoTcWp8GD8AuqQqptkuyslY2lM3tRgANuTbK7gbY1eCoN7Ndg2DQuEhcoxGEQo4wzUh+FAKITfr7WuzRezg1Kw1bSPRuHlsCxDdknNdyPy5X9s5yOmx4z0EV6GyJOW8W7t80zqgrWr35iP++5+VqCCQsth6AmCCwiJwaDRomnLXgCDa7WtgOVwBB9EA" target="_blank" rel="noopener">Задача 2 + компенсуючий конденсатор 55,7 мкФ</a>
+      <p>Прилади покажуть: струм мережі падає до 8,8 А, струми гілок ті самі.</p>
+    </li>
+    <li class="card">
+      <a href="https://www.falstad.com/circuit/circuitjs.html?ctz=DwYwlgTgBAZgvAIgIwKgFwM6IAwDpsEEBMArKmCIkiQMz4AsA7PQBwBsSbb91L9qIAEaIS2VAAdhCUagBuEEagC2mEQFMAtEhQA+AFBQowWVAAeiblCL1sUS91TwEYqAHcnKWAukulAQ1NZRBptXCQiRgkACz8MNQBlKLAYNCpcEkZsRgBONiJsgsKCtgQAen1DYABBJSU1NDVocwR7eigkbKI7flgqZTU+qAxKZzKKo1czKk7uqBoiWwde0fKDCamEecW21m3HHDG16tr6xo2t2Yvwln3kfsHhg9XKgBtzhfaiFjmP6xcnFwvHBhcgjMTPIw1OoNJqIXazeHXW6eOoPMGHSogDaIr5QeF-W4uMH4AhIbBIebaFg0bhEGg0RiMEpQMBBZwkzwYbzg8bASbNSx-H62AnLHlHfnBX42PEsEU2QmHYClcAQfRAA" target="_blank" rel="noopener">Котушка паралельно з конденсатором у резонансі</a>
+      <p>Прилади покажуть: у котушці й у конденсаторі по 7,00 А, а від джерела — майже нуль.</p>
+    </li>
+  </ul>
+
+  <h2>Ноутбук Jupyter</h2>
+  <p class="lead">Ручний розрахунок у стилі Маткада (handcalcs), той самий розрахунок у ngspice,
+  перевірка «вручну = ngspice» і схема, намальована з нетлиста.</p>
+  <ul class="list">
+    <li class="card"><a href="https://github.com/nikshev/student123/blob/main/rnd/rnd03/rnd03.ipynb" target="_blank" rel="noopener">Переглянути з усіма результатами на GitHub</a>
+      <p>Нічого не запускаючи: кожна комірка разом із її виводом.</p></li>
+    <li class="card"><a href="rnd03.ipynb" download>rnd03.ipynb</a> ·
+      <a href="netlist_schematic.py" download>netlist_schematic.py</a> ·
+      <a href="requirements.txt" download>requirements.txt</a>
+      <p>Усі три файли — в одну теку.</p></li>
+  </ul>
+
+  <h2>Як запустити в себе</h2>
+  <p class="lead">Потрібні Python 3.12 і бібліотека ngspice.</p>
+<pre><code># ngspice: macOS
+brew install ngspice
+# ngspice: Ubuntu / Debian
+sudo apt install libngspice0
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter lab rnd03.ipynb</code></pre>
+</main>
+</body>
+</html>

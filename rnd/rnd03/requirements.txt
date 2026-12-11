@@ -1,0 +1,6 @@
+PySpice==1.5
+handcalcs==1.9.0
+schemdraw==0.23
+numpy
+matplotlib
+jupyterlab
